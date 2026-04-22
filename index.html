@@ -1,0 +1,712 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rezende Netto Advogados</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Serif+Display&display=swap');
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #F5F3EE; --card: #FFFFFF; --text: #1A1916; --muted: #7A7771;
+    --accent: #1D4ED8; --accent-light: #EFF6FF; --accent-dark: #1e40af;
+    --success: #059669; --success-light: #ECFDF5;
+    --warning: #D97706; --warning-light: #FFFBEB;
+    --danger: #DC2626; --danger-light: #FEF2F2;
+    --border: rgba(0,0,0,0.08); --shadow: 0 1px 3px rgba(0,0,0,0.06); --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+  }
+  body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; font-size: 14px; }
+  .login-page { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #1e3a8a 0%, #1D4ED8 100%); padding: 24px; }
+  .login-card { background: white; border-radius: 20px; padding: 40px 36px; width: 100%; max-width: 420px; box-shadow: 0 25px 50px rgba(0,0,0,0.25); }
+  .login-logo { font-family: 'DM Serif Display', serif; font-size: 22px; color: #1e3a8a; line-height: 1.3; margin-bottom: 4px; }
+  .login-tagline { font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: #9CA3AF; margin-bottom: 32px; }
+  .form-group { margin-bottom: 16px; }
+  .form-label { display: block; font-size: 11px; font-weight: 500; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px; }
+  .form-input { width: 100%; padding: 12px 16px; border: 1.5px solid #E5E7EB; border-radius: 10px; font-family: 'DM Sans', sans-serif; font-size: 14px; color: var(--text); background: #FAFAFA; outline: none; transition: border-color 0.2s; }
+  .form-input:focus { border-color: var(--accent); background: white; }
+  .btn-primary { width: 100%; padding: 13px; background: #1e3a8a; color: white; border: none; border-radius: 10px; font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 500; cursor: pointer; transition: background 0.2s; }
+  .btn-primary:hover { background: #1D4ED8; }
+  .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+  .error-msg { background: var(--danger-light); color: var(--danger); padding: 10px 14px; border-radius: 8px; font-size: 13px; margin-bottom: 16px; border: 1px solid #FECACA; }
+  .layout { display: flex; min-height: 100vh; }
+  .sidebar { width: 240px; background: #1e3a8a; color: white; display: flex; flex-direction: column; padding: 24px 0; flex-shrink: 0; }
+  .sidebar-brand { padding: 0 20px 24px; border-bottom: 1px solid rgba(255,255,255,0.1); margin-bottom: 12px; }
+  .brand-name { font-family: 'DM Serif Display', serif; font-size: 17px; line-height: 1.3; }
+  .brand-sub { font-size: 10px; opacity: 0.5; margin-top: 3px; text-transform: uppercase; letter-spacing: 0.08em; }
+  .nav-item { display: flex; align-items: center; gap: 10px; padding: 11px 20px; cursor: pointer; transition: background 0.15s; font-size: 14px; opacity: 0.75; }
+  .nav-item:hover { background: rgba(255,255,255,0.08); opacity: 1; }
+  .nav-item.active { background: rgba(255,255,255,0.15); opacity: 1; font-weight: 500; }
+  .sidebar-footer { margin-top: auto; padding: 16px 20px; border-top: 1px solid rgba(255,255,255,0.1); }
+  .user-name { font-size: 13px; font-weight: 500; margin-bottom: 2px; }
+  .user-role { font-size: 11px; opacity: 0.5; margin-bottom: 10px; }
+  .btn-logout { background: rgba(255,255,255,0.1); color: white; border: 1px solid rgba(255,255,255,0.2); padding: 8px 14px; border-radius: 8px; font-size: 13px; cursor: pointer; width: 100%; font-family: 'DM Sans', sans-serif; }
+  .btn-logout:hover { background: rgba(255,255,255,0.2); }
+  .main-content { flex: 1; padding: 28px; overflow-y: auto; }
+  @media (max-width: 640px) {
+    .sidebar { display: none; } .mobile-header { display: flex !important; }
+    .main-content { padding: 16px; } .stats-grid { grid-template-columns: repeat(2,1fr) !important; }
+    .boleto-card { flex-wrap: wrap; } .btn-actions { width: 100%; }
+    .btn-action { flex: 1; justify-content: center; } .form-row { grid-template-columns: 1fr !important; }
+    .link-box { flex-direction: column; align-items: flex-start !important; }
+  }
+  .mobile-header { display: none; background: #1e3a8a; color: white; padding: 14px 16px; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 50; }
+  .mobile-brand { font-family: 'DM Serif Display', serif; font-size: 16px; }
+  .mobile-menu-btn { background: rgba(255,255,255,0.15); border: none; color: white; padding: 6px 10px; border-radius: 8px; font-size: 18px; cursor: pointer; }
+  .mobile-nav-overlay { display: none; position: fixed; inset: 0; z-index: 100; }
+  .mobile-nav-overlay.open { display: flex; }
+  .mobile-nav-backdrop { position: absolute; inset: 0; background: rgba(0,0,0,0.5); }
+  .mobile-nav-panel { position: relative; width: 240px; background: #1e3a8a; color: white; display: flex; flex-direction: column; padding: 24px 0; z-index: 1; }
+  .card { background: var(--card); border-radius: 16px; border: 1px solid var(--border); box-shadow: var(--shadow); padding: 20px; margin-bottom: 16px; }
+  .stats-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin-bottom: 20px; }
+  .stat-card { background: var(--card); border-radius: 12px; padding: 16px; border: 1px solid var(--border); }
+  .stat-label { font-size: 11px; color: var(--muted); font-weight: 500; margin-bottom: 6px; }
+  .stat-value { font-size: 26px; font-weight: 600; }
+  .stat-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .page-title { font-family: 'DM Serif Display', serif; font-size: 24px; margin-bottom: 4px; }
+  .page-sub { color: var(--muted); font-size: 13px; margin-bottom: 20px; }
+  .header-row { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 20px; }
+  .boleto-card { background: var(--card); border-radius: 14px; border: 1.5px solid var(--border); padding: 18px 20px; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px; box-shadow: var(--shadow); transition: box-shadow 0.2s; }
+  .boleto-card:hover { box-shadow: var(--shadow-md); }
+  .boleto-card.highlighted { border-color: var(--accent); background: var(--accent-light); }
+  .boleto-month { font-weight: 500; font-size: 15px; } .boleto-year { font-size: 12px; color: var(--muted); }
+  .boleto-amount { font-weight: 600; font-size: 17px; } .boleto-due { font-size: 11px; color: var(--muted); text-align: right; }
+  .badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 20px; font-size: 11px; font-weight: 500; }
+  .badge-success { background: var(--success-light); color: var(--success); }
+  .badge-warning { background: var(--warning-light); color: var(--warning); }
+  .badge-danger { background: var(--danger-light); color: var(--danger); }
+  .badge-info { background: var(--accent-light); color: var(--accent); }
+  .dot { width: 5px; height: 5px; border-radius: 50%; display: inline-block; margin-right: 4px; }
+  .dot-green { background: var(--success); } .dot-orange { background: var(--warning); } .dot-red { background: var(--danger); } .dot-blue { background: var(--accent); }
+  .btn-actions { display: flex; gap: 8px; flex-shrink: 0; }
+  .btn-action { padding: 9px 16px; border: none; border-radius: 9px; font-size: 13px; font-weight: 500; cursor: pointer; font-family: 'DM Sans', sans-serif; display: flex; align-items: center; gap: 5px; transition: all 0.15s; white-space: nowrap; }
+  .btn-baixar { background: #1e3a8a; color: white; } .btn-baixar:hover { background: var(--accent); }
+  .btn-sem-pdf { background: #F3F4F6; color: var(--muted); cursor: default; }
+  .btn-download { padding: 8px 16px; background: var(--accent); color: white; border: none; border-radius: 8px; font-size: 13px; font-weight: 500; cursor: pointer; font-family: 'DM Sans', sans-serif; display: flex; align-items: center; gap: 5px; white-space: nowrap; }
+  .btn-download:hover { background: var(--accent-dark); }
+  .btn-green { padding: 8px 16px; background: var(--success); color: white; border: none; border-radius: 8px; font-size: 13px; font-weight: 500; cursor: pointer; font-family: 'DM Sans', sans-serif; display: flex; align-items: center; gap: 5px; white-space: nowrap; }
+  .btn-green:hover { background: #047857; }
+  .link-box { display: flex; align-items: center; gap: 10px; background: var(--accent-light); border: 1px solid #BFDBFE; border-radius: 10px; padding: 10px 14px; margin-top: 8px; }
+  .link-text { font-family: monospace; font-size: 12px; color: var(--accent-dark); flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .btn-copy-link { padding: 5px 12px; background: #1e3a8a; color: white; border: none; border-radius: 7px; font-size: 12px; font-weight: 500; cursor: pointer; font-family: 'DM Sans', sans-serif; white-space: nowrap; flex-shrink: 0; }
+  .btn-copy-link:hover { background: var(--accent); }
+  table { width: 100%; border-collapse: collapse; }
+  thead th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); padding: 0 10px 10px; font-weight: 500; }
+  tbody tr { border-top: 1px solid var(--border); } tbody tr:hover { background: #FAFAFA; }
+  tbody td { padding: 10px; font-size: 13px; vertical-align: middle; }
+  .btn-sm { padding: 5px 10px; border-radius: 7px; font-size: 12px; font-weight: 500; cursor: pointer; font-family: 'DM Sans', sans-serif; border: 1.5px solid; }
+  .btn-sm-danger { background: white; color: var(--danger); border-color: var(--danger); }
+  .btn-sm-danger:hover { background: var(--danger-light); }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .form-input-sm { width: 100%; padding: 9px 12px; border: 1.5px solid #E5E7EB; border-radius: 8px; font-family: 'DM Sans', sans-serif; font-size: 13px; color: var(--text); background: #FAFAFA; outline: none; transition: border-color 0.2s; }
+  .form-input-sm:focus { border-color: var(--accent); background: white; }
+  .form-label-sm { display: block; font-size: 11px; font-weight: 500; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 5px; }
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.45); display: flex; align-items: center; justify-content: center; z-index: 200; padding: 20px; }
+  .modal { background: white; border-radius: 20px; padding: 28px; width: 100%; max-width: 520px; box-shadow: 0 20px 60px rgba(0,0,0,0.2); max-height: 90vh; overflow-y: auto; }
+  .modal-title { font-family: 'DM Serif Display', serif; font-size: 20px; margin-bottom: 4px; }
+  .modal-sub { color: var(--muted); font-size: 13px; margin-bottom: 20px; }
+  .modal-actions { display: flex; gap: 10px; margin-top: 20px; }
+  .btn-cancel { flex: 1; padding: 11px; border: 1.5px solid #E5E7EB; border-radius: 9px; background: none; font-family: 'DM Sans', sans-serif; font-size: 14px; cursor: pointer; color: var(--muted); }
+  .btn-confirm { flex: 1; padding: 11px; background: #1e3a8a; color: white; border: none; border-radius: 9px; font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 500; cursor: pointer; }
+  .btn-confirm:disabled { opacity: 0.6; cursor: not-allowed; }
+  .btn-confirm:hover:not(:disabled) { background: #1D4ED8; }
+  .toast { position: fixed; bottom: 20px; right: 20px; background: #1e3a8a; color: white; padding: 12px 18px; border-radius: 12px; font-size: 14px; font-weight: 500; box-shadow: 0 8px 24px rgba(30,58,138,0.4); z-index: 300; animation: slideUp 0.3s ease; }
+  @keyframes slideUp { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+  .empty-state { text-align: center; padding: 40px 20px; color: var(--muted); }
+  .loading-screen { display: flex; align-items: center; justify-content: center; min-height: 100vh; flex-direction: column; gap: 12px; color: var(--muted); }
+  .spinner { width: 32px; height: 32px; border: 3px solid #E5E7EB; border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite; }
+  .spinner-sm { width: 18px; height: 18px; border: 2px solid rgba(255,255,255,0.3); border-top-color: white; border-radius: 50%; animation: spin 0.8s linear infinite; display: inline-block; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .success-box { background: var(--success-light); border: 1px solid #A7F3D0; border-radius: 10px; padding: 12px 14px; font-size: 13px; color: #065F46; margin-bottom: 16px; }
+  .public-page { min-height: 100vh; background: var(--bg); }
+  .public-header { background: #1e3a8a; padding: 20px 24px; }
+  .public-header-brand { font-family: 'DM Serif Display', serif; font-size: 20px; color: white; }
+  .public-header-sub { font-size: 11px; color: rgba(255,255,255,0.5); text-transform: uppercase; letter-spacing: 0.08em; margin-top: 2px; }
+  .public-body { max-width: 600px; margin: 0 auto; padding: 28px 20px; }
+  .public-client-name { font-family: 'DM Serif Display', serif; font-size: 22px; margin-bottom: 4px; }
+  .public-client-sub { color: var(--muted); font-size: 13px; margin-bottom: 24px; }
+  .public-footer { text-align: center; padding: 24px; font-size: 12px; color: var(--muted); border-top: 1px solid var(--border); margin-top: 16px; }
+  .valor-badge { display: inline-flex; align-items: center; gap: 4px; background: #EFF6FF; color: #1e40af; border-radius: 6px; padding: 2px 8px; font-size: 12px; font-weight: 500; margin-left: 6px; }
+
+  /* IMPORTAÇÃO */
+  .import-preview { background: #F8FAFF; border: 1px solid #BFDBFE; border-radius: 12px; padding: 16px; margin-top: 12px; }
+  .import-preview-title { font-size: 12px; font-weight: 600; color: #1e40af; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 10px; }
+  .import-file-row { display: flex; align-items: center; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid #DBEAFE; font-size: 13px; gap: 8px; }
+  .import-file-row:last-child { border-bottom: none; }
+  .import-file-name { color: var(--text); flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
+  .import-file-info { font-size: 12px; font-weight: 500; color: #1e40af; white-space: nowrap; }
+  .import-file-err { font-size: 12px; color: var(--warning); white-space: nowrap; }
+  .progress-bar-wrap { background: #E5E7EB; border-radius: 6px; height: 6px; margin-top: 8px; }
+  .progress-bar { background: var(--accent); border-radius: 6px; height: 6px; transition: width 0.3s; }
+</style>
+</head>
+<body>
+<div id="app"><div class="loading-screen"><div class="spinner"></div><div>Conectando...</div></div></div>
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
+import { getFirestore, collection, doc, getDocs, addDoc, deleteDoc, updateDoc, onSnapshot, writeBatch } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCd8IAchcyBFZTQG33wqHJjMeI0KXHNUPA",
+  authDomain: "rezende-netto-advogados-24060.firebaseapp.com",
+  projectId: "rezende-netto-advogados-24060",
+  storageBucket: "rezende-netto-advogados-24060.firebasestorage.app",
+  messagingSenderId: "689662779250",
+  appId: "1:689662779250:web:0e382b6d298b0f0f3447eb"
+};
+
+const DRIVE_API_KEY = 'AIzaSyDnz8Xp7cb8CEUnXTDxvV8ES_AdqVzOWkw';
+const fbApp = initializeApp(firebaseConfig);
+const db = getFirestore(fbApp);
+const MONTHS = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+
+function gerarToken() {
+  const chars = 'abcdefghijkmnpqrstuvwxyz23456789';
+  return Array.from({length:12}, () => chars[Math.floor(Math.random()*chars.length)]).join('');
+}
+function getTokenDaURL() {
+  return new URLSearchParams(window.location.search).get('c') || null;
+}
+function linkPublico(token) {
+  return `${window.location.origin}${window.location.pathname}?c=${token}`;
+}
+
+// Extrai o ID da pasta do link do Google Drive
+function extrairFolderId(url) {
+  if (!url) return null;
+  const m = url.match(/\/folders\/([a-zA-Z0-9_-]+)/);
+  if (m) return m[1];
+  const m2 = url.match(/id=([a-zA-Z0-9_-]+)/);
+  if (m2) return m2[1];
+  // Se já é só o ID
+  if (/^[a-zA-Z0-9_-]{25,}$/.test(url.trim())) return url.trim();
+  return null;
+}
+
+// Detecta mês/ano/dia pelo nome do arquivo
+// Padrão: Boleto-NomeCliente-DD_MM_YYYY-NUMERO.pdf
+function detectarData(nome) {
+  const m = nome.match(/(\d{2})[_\-](\d{2})[_\-](\d{4})/);
+  if (m) {
+    const day = parseInt(m[1]);
+    const month = parseInt(m[2]) - 1;
+    const year = parseInt(m[3]);
+    if (month >= 0 && month <= 11 && year >= 2020 && year <= 2035 && day >= 1 && day <= 31) {
+      return { day, month, year };
+    }
+  }
+  return null;
+}
+
+function calcularStatus(month, year, day) {
+  const hoje = new Date();
+  const venc = new Date(year, month, day);
+  if (venc < new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate())) return 'overdue';
+  if (month === hoje.getMonth() && year === hoje.getFullYear()) return 'pending';
+  return 'upcoming';
+}
+
+function driveFileLink(fileId) {
+  return `https://drive.google.com/file/d/${fileId}/view`;
+}
+function driveDownloadLink(url) {
+  if (!url) return null;
+  const m = url.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+  if (m) return `https://drive.google.com/uc?export=download&id=${m[1]}`;
+  const m2 = url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+  if (m2) return `https://drive.google.com/uc?export=download&id=${m2[1]}`;
+  return url;
+}
+
+// Busca arquivos da pasta via Google Drive API
+async function listarArquivosDaPasta(folderId) {
+  const url = `https://www.googleapis.com/drive/v3/files?q='${folderId}'+in+parents+and+mimeType='application/pdf'+and+trashed=false&fields=files(id,name)&key=${DRIVE_API_KEY}&pageSize=100`;
+  const res = await fetch(url);
+  if (!res.ok) {
+    const err = await res.json();
+    throw new Error(err.error?.message || 'Erro ao acessar a pasta');
+  }
+  const data = await res.json();
+  return data.files || [];
+}
+
+let state = {
+  view: 'loading', currentUser: null,
+  loginForm: {user:'',pass:''}, loginError:'', loginLoading: false,
+  adminTab: 'boletos', clientTab: 'atual',
+  showAddUser: false, showImportarPasta: false, showChangePassword: false,
+  mobileMenuOpen: false, toast: null, saving: false,
+  users: [], boletos: [], loaded: false,
+  newUser: {name:'',login:'',password:'',cpf:'',valorMensal:''},
+  importForm: {clientId:'', pastaLink:'', loading: false, arquivos: [], erro: ''},
+  pwForm: {current:'',newPass:'',confirm:''}, pwError:'', pwSuccess: false,
+  publicClient: null,
+};
+
+function setState(u) { Object.assign(state, u); render(); }
+function showToast(m) { setState({toast:m}); setTimeout(()=>setState({toast:null}),3500); }
+function fmt(v) { return Number(v).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}); }
+
+async function initData() {
+  const snap = await getDocs(collection(db,'users'));
+  if (snap.empty) {
+    await addDoc(collection(db,'users'),{name:'Administrador',login:'admin',password:'admin123',role:'admin',cpf:'',token:gerarToken()});
+  }
+  onSnapshot(collection(db,'users'), s => {
+    const users = s.docs.map(d=>({id:d.id,...d.data()}));
+    users.forEach(async u => {
+      if (u.role==='client'&&!u.token) await updateDoc(doc(db,'users',u.id),{token:gerarToken()});
+    });
+    setState({users, loaded:true});
+    const token = getTokenDaURL();
+    if (token) {
+      const cliente = users.find(u=>u.token===token&&u.role==='client');
+      setState({view:'public', publicClient: cliente||null});
+    } else if (state.view==='loading') setState({view:'login'});
+  });
+  onSnapshot(collection(db,'boletos'), s => setState({boletos:s.docs.map(d=>({id:d.id,...d.data()}))}));
+}
+
+async function doLogin() {
+  setState({loginLoading:true,loginError:''});
+  const u = state.users.find(u=>u.login===state.loginForm.user&&u.password===state.loginForm.pass);
+  setState({loginLoading:false});
+  if (!u) { setState({loginError:'Usuário ou senha incorretos.'}); return; }
+  setState({currentUser:u, view: u.role==='admin'?'admin':'client'});
+}
+function doLogout() { setState({currentUser:null,view:'login',loginForm:{user:'',pass:''},loginError:''}); }
+
+async function changePassword() {
+  const {current,newPass,confirm} = state.pwForm;
+  if (!current||!newPass||!confirm) { setState({pwError:'Preencha todos os campos.'}); return; }
+  if (current!==state.currentUser.password) { setState({pwError:'Senha atual incorreta.'}); return; }
+  if (newPass.length<6) { setState({pwError:'Mínimo 6 caracteres.'}); return; }
+  if (newPass!==confirm) { setState({pwError:'As senhas não coincidem.'}); return; }
+  setState({saving:true,pwError:''});
+  await updateDoc(doc(db,'users',state.currentUser.id),{password:newPass});
+  setState({saving:false,pwSuccess:true,currentUser:{...state.currentUser,password:newPass},pwForm:{current:'',newPass:'',confirm:''}});
+  setTimeout(()=>setState({showChangePassword:false,pwSuccess:false}),1800);
+}
+
+async function addUser() {
+  const u = state.newUser;
+  if (!u.name||!u.login||!u.password) { alert('Preencha nome, login e senha.'); return; }
+  setState({saving:true});
+  await addDoc(collection(db,'users'),{name:u.name,login:u.login,password:u.password,role:'client',cpf:u.cpf,valorMensal:u.valorMensal?parseFloat(u.valorMensal):null,token:gerarToken()});
+  setState({saving:false,showAddUser:false,newUser:{name:'',login:'',password:'',cpf:'',valorMensal:''}});
+  showToast('Cliente adicionado!');
+}
+async function deleteUser(id) {
+  if (!confirm('Remover este cliente?')) return;
+  for (const b of state.boletos.filter(b=>b.clientId===id)) await deleteDoc(doc(db,'boletos',b.id));
+  await deleteDoc(doc(db,'users',id));
+  showToast('Cliente removido.');
+}
+async function deleteBoleto(id) {
+  if (!confirm('Remover este boleto?')) return;
+  await deleteDoc(doc(db,'boletos',id));
+  showToast('Boleto removido.');
+}
+
+// Busca arquivos da pasta e pré-visualiza
+async function buscarPasta() {
+  const {clientId, pastaLink} = state.importForm;
+  if (!clientId||!pastaLink) { alert('Selecione o cliente e cole o link da pasta.'); return; }
+  const folderId = extrairFolderId(pastaLink);
+  if (!folderId) { setState({importForm:{...state.importForm, erro:'Link de pasta inválido. Use o link de compartilhamento da pasta do Google Drive.'}}); return; }
+  setState({importForm:{...state.importForm, loading:true, erro:'', arquivos:[]}});
+  try {
+    const arquivos = await listarArquivosDaPasta(folderId);
+    if (arquivos.length===0) {
+      setState({importForm:{...state.importForm, loading:false, erro:'Nenhum PDF encontrado nesta pasta. Verifique se a pasta está compartilhada como "Qualquer pessoa com o link".'}});
+      return;
+    }
+    const processados = arquivos.map(f => {
+      const data = detectarData(f.name);
+      const cliente = state.users.find(u=>u.id===clientId);
+      const valor = cliente?.valorMensal || null;
+      return {
+        id: f.id, name: f.name,
+        data, valor,
+        status: data ? calcularStatus(data.month, data.year, data.day) : null,
+        link: driveFileLink(f.id),
+        jaExiste: state.boletos.some(b => b.clientId===clientId && data && b.month===data.month && b.year===data.year)
+      };
+    }).sort((a,b) => {
+      if (!a.data||!b.data) return 0;
+      return a.data.year!==b.data.year ? a.data.year-b.data.year : a.data.month-b.data.month;
+    });
+    setState({importForm:{...state.importForm, loading:false, arquivos:processados}});
+  } catch(e) {
+    setState({importForm:{...state.importForm, loading:false, erro:`Erro: ${e.message}. Verifique se a pasta está compartilhada publicamente.`}});
+  }
+}
+
+// Importa todos os boletos detectados
+async function importarTodos() {
+  const {clientId, arquivos} = state.importForm;
+  const validos = arquivos.filter(a=>a.data&&!a.jaExiste);
+  if (validos.length===0) { alert('Nenhum boleto novo para importar.'); return; }
+  setState({saving:true});
+  const batch = writeBatch(db);
+  validos.forEach(a => {
+    const ref = doc(collection(db,'boletos'));
+    batch.set(ref, {
+      clientId, month:a.data.month, year:a.data.year,
+      amount: a.valor || 0,
+      dueDay: a.data.day, driveLink: a.link, status: a.status
+    });
+  });
+  await batch.commit();
+  setState({saving:false, showImportarPasta:false, importForm:{clientId:'',pastaLink:'',loading:false,arquivos:[],erro:''}});
+  showToast(`${validos.length} boleto(s) importado(s) com sucesso!`);
+}
+
+function baixarPDF(url) { window.open(driveDownloadLink(url),'_blank'); }
+function copiarLink(token) {
+  const el = document.createElement('textarea');
+  el.value = linkPublico(token);
+  document.body.appendChild(el); el.select(); document.execCommand('copy'); document.body.removeChild(el);
+  showToast('Link copiado! Envie para o cliente.');
+}
+
+function statusBadge(s) {
+  if(s==='paid') return `<span class="badge badge-success"><span class="dot dot-green"></span>Pago</span>`;
+  if(s==='pending') return `<span class="badge badge-warning"><span class="dot dot-orange"></span>A vencer</span>`;
+  if(s==='overdue') return `<span class="badge badge-danger"><span class="dot dot-red"></span>Vencido</span>`;
+  return `<span class="badge badge-info"><span class="dot dot-blue"></span>Futuro</span>`;
+}
+function boletoRow(b, highlight=false) {
+  return `<div class="boleto-card ${highlight?'highlighted':''}">
+    <div style="min-width:90px;">
+      ${highlight?'<div style="font-size:10px;font-weight:600;color:#1D4ED8;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:3px;">Mês atual</div>':''}
+      <div class="boleto-month">${MONTHS[b.month]}</div>
+      <div class="boleto-year">${b.year}</div>
+    </div>
+    <div style="flex:1;padding:0 12px;">${statusBadge(b.status)}</div>
+    <div style="text-align:right;margin-right:14px;">
+      <div class="boleto-amount">${fmt(b.amount)}</div>
+      <div class="boleto-due">Vence dia ${b.dueDay}</div>
+    </div>
+    <div class="btn-actions">
+      ${b.driveLink
+        ? `<button class="btn-action btn-baixar" onclick="window._app.baixarPDF('${b.driveLink}')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Baixar PDF</button>`
+        : `<button class="btn-action btn-sem-pdf" disabled>PDF indisponível</button>`}
+    </div>
+  </div>`;
+}
+
+function renderModalImportar() {
+  const clients = state.users.filter(u=>u.role==='client');
+  const f = state.importForm;
+  const validos = f.arquivos.filter(a=>a.data&&!a.jaExiste);
+  const semData = f.arquivos.filter(a=>!a.data);
+  const jaExistem = f.arquivos.filter(a=>a.jaExiste);
+
+  return `<div class="modal-overlay"><div class="modal">
+    <div class="modal-title">Importar boletos da pasta</div>
+    <div class="modal-sub">Cole o link da pasta do Google Drive — o app importa todos os PDFs automaticamente</div>
+
+    <div style="background:#F0FDF4;border:1px solid #BBF7D0;border-radius:10px;padding:12px 14px;margin-bottom:16px;font-size:12px;color:#166534;line-height:1.7;">
+      <strong style="display:block;margin-bottom:2px;">📂 Pré-requisito:</strong>
+      A pasta do Drive precisa estar compartilhada como <strong>"Qualquer pessoa com o link pode visualizar"</strong>.
+      Clique com botão direito na pasta → Compartilhar → altere o acesso.
+    </div>
+
+    <div style="margin-bottom:12px;">
+      <label class="form-label-sm">Cliente *</label>
+      <select class="form-input-sm" onchange="state.importForm.clientId=this.value;state.importForm.arquivos=[];render()">
+        <option value="">Selecione o cliente...</option>
+        ${clients.map(c=>`<option value="${c.id}" ${f.clientId===c.id?'selected':''}>${c.name}${c.valorMensal?' — '+fmt(c.valorMensal)+'/mês':''}</option>`).join('')}
+      </select>
+    </div>
+
+    <div style="margin-bottom:12px;">
+      <label class="form-label-sm">Link da pasta do Google Drive *</label>
+      <input class="form-input-sm" placeholder="https://drive.google.com/drive/folders/..." value="${f.pastaLink}" oninput="state.importForm.pastaLink=this.value;state.importForm.arquivos=[];render()">
+    </div>
+
+    <button class="btn-download" style="width:100%;justify-content:center;margin-bottom:4px;" onclick="window._app.buscarPasta()" ${f.loading?'disabled':''}>
+      ${f.loading?`<span class="spinner-sm"></span> Lendo pasta...`:'🔍 Ler pasta e detectar boletos'}
+    </button>
+
+    ${f.erro?`<div class="error-msg" style="margin-top:10px;">${f.erro}</div>`:''}
+
+    ${f.arquivos.length>0?`
+    <div class="import-preview" style="margin-top:14px;">
+      <div class="import-preview-title">📄 ${f.arquivos.length} arquivo(s) encontrado(s)</div>
+      ${f.arquivos.map(a=>`
+        <div class="import-file-row">
+          <span class="import-file-name" title="${a.name}">${a.name}</span>
+          ${a.jaExiste
+            ? `<span style="font-size:11px;color:var(--muted);">já cadastrado</span>`
+            : a.data
+              ? `<span class="import-file-info">${MONTHS[a.data.month]}/${a.data.year} · dia ${a.data.day}</span>`
+              : `<span class="import-file-err">⚠ data não detectada</span>`}
+        </div>`).join('')}
+      <div style="margin-top:10px;padding-top:10px;border-top:1px solid #BFDBFE;font-size:13px;">
+        <span style="color:var(--success);font-weight:500;">✓ ${validos.length} para importar</span>
+        ${jaExistem.length>0?`&nbsp;·&nbsp;<span style="color:var(--muted);">${jaExistem.length} já existem</span>`:''}
+        ${semData.length>0?`&nbsp;·&nbsp;<span style="color:var(--warning);">${semData.length} sem data detectada</span>`:''}
+      </div>
+    </div>`:''}
+
+    <div class="modal-actions" style="margin-top:16px;">
+      <button class="btn-cancel" onclick="setState({showImportarPasta:false,importForm:{clientId:'',pastaLink:'',loading:false,arquivos:[],erro:''}})">Cancelar</button>
+      <button class="btn-confirm" onclick="window._app.importarTodos()" ${state.saving||validos.length===0?'disabled':''}>
+        ${state.saving?'Importando...':`Importar ${validos.length} boleto(s)`}
+      </button>
+    </div>
+  </div></div>`;
+}
+
+function renderSidebarItems() {
+  const u = state.currentUser;
+  if (u.role==='admin') return `
+    <div class="nav-item ${state.adminTab==='boletos'?'active':''}" onclick="window._app.setTab('adminTab','boletos')">📋 Boletos</div>
+    <div class="nav-item ${state.adminTab==='clientes'?'active':''}" onclick="window._app.setTab('adminTab','clientes')">👥 Clientes</div>
+    <div class="nav-item ${state.adminTab==='configuracoes'?'active':''}" onclick="window._app.setTab('adminTab','configuracoes')">⚙️ Configurações</div>`;
+  return `
+    <div class="nav-item ${state.clientTab==='atual'?'active':''}" onclick="window._app.setTab('clientTab','atual')">📋 Boleto Atual</div>
+    <div class="nav-item ${state.clientTab==='proximos'?'active':''}" onclick="window._app.setTab('clientTab','proximos')">📅 Próximos</div>
+    <div class="nav-item ${state.clientTab==='historico'?'active':''}" onclick="window._app.setTab('clientTab','historico')">🗂 Histórico</div>`;
+}
+function renderSidebarFooter() {
+  const u = state.currentUser;
+  return `<div class="sidebar-footer">
+    <div class="user-name">${u.name}</div>
+    <div class="user-role">${u.role==='admin'?'Administrador':'Cliente'}</div>
+    <button class="btn-logout" onclick="window._app.doLogout()">Sair</button>
+  </div>`;
+}
+function renderMobileNav() {
+  if (!state.mobileMenuOpen) return '';
+  return `<div class="mobile-nav-overlay open">
+    <div class="mobile-nav-backdrop" onclick="window._app.toggleMobileMenu()"></div>
+    <div class="mobile-nav-panel">
+      <div class="sidebar-brand"><div class="brand-name">Rezende Netto<br>Advogados</div><div class="brand-sub">${state.currentUser?.role==='admin'?'Administração':'Portal do Cliente'}</div></div>
+      ${renderSidebarItems().replace(/onclick="window\._app\.setTab\(/g,'onclick="window._app.setTabMobile(')}
+      ${renderSidebarFooter()}
+    </div>
+  </div>`;
+}
+function renderLogin() {
+  return `<div class="login-page"><div class="login-card">
+    <div class="login-logo">Rezende Netto<br>Advogados</div>
+    <div class="login-tagline">Acesso Administrativo</div>
+    ${state.loginError?`<div class="error-msg">${state.loginError}</div>`:''}
+    <div class="form-group"><label class="form-label">Usuário</label>
+      <input class="form-input" type="text" placeholder="Seu usuário" value="${state.loginForm.user}" oninput="state.loginForm.user=this.value" onkeydown="if(event.key==='Enter')window._app.doLogin()"></div>
+    <div class="form-group"><label class="form-label">Senha</label>
+      <input class="form-input" type="password" placeholder="Sua senha" value="${state.loginForm.pass}" oninput="state.loginForm.pass=this.value" onkeydown="if(event.key==='Enter')window._app.doLogin()"></div>
+    <button class="btn-primary" onclick="window._app.doLogin()" ${state.loginLoading?'disabled':''}>${state.loginLoading?'Entrando...':'Entrar'}</button>
+  </div></div>`;
+}
+function renderPublic() {
+  const c = state.publicClient;
+  if (!c) return `<div class="public-page"><div class="public-header"><div class="public-header-brand">Rezende Netto Advogados</div></div>
+    <div class="public-body"><div class="empty-state" style="padding-top:60px;"><div style="font-size:40px;margin-bottom:12px;">🔒</div>
+    <div style="font-size:16px;font-weight:500;margin-bottom:8px;">Link inválido</div>
+    <div style="font-size:14px;color:var(--muted);">Entre em contato com o escritório.</div></div></div></div>`;
+  const now = new Date();
+  const myBoletos = state.boletos.filter(b=>b.clientId===c.id).sort((a,b)=>a.year!==b.year?b.year-a.year:b.month-a.month);
+  const currentBoleto = myBoletos.find(b=>b.month===now.getMonth()&&b.year===now.getFullYear());
+  const upcoming = myBoletos.filter(b=>{ const d=new Date(b.year,b.month,1); return d>new Date(now.getFullYear(),now.getMonth(),1); });
+  const history = myBoletos.filter(b=>b.status==='paid');
+  const overdue = myBoletos.filter(b=>b.status==='overdue');
+  return `<div class="public-page">
+    <div class="public-header"><div class="public-header-brand">Rezende Netto Advogados</div><div class="public-header-sub">Portal de Boletos</div></div>
+    <div class="public-body">
+      <div class="public-client-name">Olá, ${c.name.split(' ')[0]}!</div>
+      <div class="public-client-sub">${now.toLocaleDateString('pt-BR',{day:'2-digit',month:'long',year:'numeric'})}</div>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-label">Em aberto</div><div class="stat-value">${myBoletos.filter(b=>b.status==='pending'||b.status==='overdue').length}</div></div>
+        <div class="stat-card"><div class="stat-label">Próximos</div><div class="stat-value">${upcoming.length}</div></div>
+        <div class="stat-card"><div class="stat-label">Pagos ${now.getFullYear()}</div><div class="stat-value">${history.filter(b=>b.year===now.getFullYear()).length}</div></div>
+      </div>
+      ${overdue.length>0?`<div style="background:#FEF2F2;border:1px solid #FECACA;border-radius:12px;padding:14px 16px;margin-bottom:14px;"><b style="color:#991B1B;">⚠️ Boleto(s) vencido(s)</b><div style="font-size:13px;color:#DC2626;margin-top:4px;">Entre em contato com o escritório.</div></div>${overdue.map(b=>boletoRow(b)).join('')}`:''}
+      ${currentBoleto?`<div style="font-size:12px;font-weight:600;color:#1D4ED8;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:8px;">Mês atual</div>${boletoRow(currentBoleto,true)}`:''}
+      ${upcoming.length>0?`<div style="font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em;margin:16px 0 8px;">Próximos meses</div>${upcoming.map(b=>boletoRow(b)).join('')}`:''}
+      ${history.length>0?`<div style="font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em;margin:16px 0 8px;">Histórico</div>${history.map(b=>boletoRow(b)).join('')}`:''}
+      ${myBoletos.length===0?`<div class="empty-state"><div style="font-size:36px;margin-bottom:8px;">📭</div><div>Nenhum boleto disponível.</div></div>`:''}
+    </div>
+    <div class="public-footer">Rezende Netto Advogados · Todos os direitos reservados</div>
+  </div>`;
+}
+function renderClientView() {
+  const u = state.currentUser;
+  const now = new Date();
+  const myBoletos = state.boletos.filter(b=>b.clientId===u.id).sort((a,b)=>a.year!==b.year?b.year-a.year:b.month-a.month);
+  const currentBoleto = myBoletos.find(b=>b.month===now.getMonth()&&b.year===now.getFullYear());
+  const upcoming = myBoletos.filter(b=>{ const d=new Date(b.year,b.month,1); return d>new Date(now.getFullYear(),now.getMonth(),1); });
+  const history = myBoletos.filter(b=>b.status==='paid');
+  const overdue = myBoletos.filter(b=>b.status==='overdue');
+  const tab = state.clientTab;
+  return `
+  <div class="mobile-header"><div class="mobile-brand">Rezende Netto</div><button class="mobile-menu-btn" onclick="window._app.toggleMobileMenu()">☰</button></div>
+  <div class="layout">
+    <div class="sidebar"><div class="sidebar-brand"><div class="brand-name">Rezende Netto<br>Advogados</div><div class="brand-sub">Portal do Cliente</div></div>
+      ${renderSidebarItems()}${renderSidebarFooter()}</div>
+    <div class="main-content">
+      ${tab==='atual'?`<div class="page-title">Olá, ${u.name.split(' ')[0]}!</div>
+        <div class="page-sub">${now.toLocaleDateString('pt-BR',{day:'2-digit',month:'long',year:'numeric'})}</div>
+        <div class="stats-grid">
+          <div class="stat-card"><div class="stat-label">Em aberto</div><div class="stat-value">${myBoletos.filter(b=>b.status==='pending'||b.status==='overdue').length}</div></div>
+          <div class="stat-card"><div class="stat-label">Próximos</div><div class="stat-value">${upcoming.length}</div></div>
+          <div class="stat-card"><div class="stat-label">Pagos ${now.getFullYear()}</div><div class="stat-value">${history.filter(b=>b.year===now.getFullYear()).length}</div></div>
+        </div>
+        ${overdue.length>0?`<div style="background:#FEF2F2;border:1px solid #FECACA;border-radius:12px;padding:14px 16px;margin-bottom:14px;"><b style="color:#991B1B;">⚠️ Boleto(s) vencido(s)</b></div>${overdue.map(b=>boletoRow(b)).join('')}`:''}
+        ${currentBoleto?boletoRow(currentBoleto,true):`<div class="empty-state"><div style="font-size:36px;margin-bottom:8px;">📭</div><div>Nenhum boleto para este mês</div></div>`}
+      `:tab==='proximos'?`<div class="page-title">Próximos boletos</div><div class="page-sub">Boletos dos próximos meses</div>
+        ${upcoming.length===0?`<div class="empty-state"><div style="font-size:36px;margin-bottom:8px;">📅</div><div>Nenhum boleto futuro</div></div>`:upcoming.map(b=>boletoRow(b)).join('')}
+      `:`<div class="page-title">Histórico</div><div class="page-sub">Boletos pagos</div>
+        ${history.length===0?`<div class="empty-state"><div style="font-size:36px;margin-bottom:8px;">🗂</div><div>Nenhum histórico</div></div>`:history.map(b=>boletoRow(b)).join('')}`}
+    </div>
+  </div>${renderMobileNav()}`;
+}
+function renderAdminView() {
+  const clients = state.users.filter(u=>u.role==='client');
+  const totalOverdue = state.boletos.filter(b=>b.status==='overdue').length;
+  return `
+  <div class="mobile-header"><div class="mobile-brand">Rezende Netto</div><button class="mobile-menu-btn" onclick="window._app.toggleMobileMenu()">☰</button></div>
+  <div class="layout">
+    <div class="sidebar"><div class="sidebar-brand"><div class="brand-name">Rezende Netto<br>Advogados</div><div class="brand-sub">Administração</div></div>
+      ${renderSidebarItems()}${renderSidebarFooter()}</div>
+    <div class="main-content">
+
+      ${state.adminTab==='boletos'?`
+        <div class="header-row">
+          <div><div class="page-title">Boletos</div><div class="page-sub">Gerencie os boletos dos clientes</div></div>
+          <button class="btn-green" onclick="setState({showImportarPasta:true})">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            Importar pasta do Drive
+          </button>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-card"><div class="stat-label">Total</div><div class="stat-value">${state.boletos.length}</div></div>
+          <div class="stat-card"><div class="stat-label">Vencidos</div><div class="stat-value" style="color:var(--danger)">${totalOverdue}</div></div>
+          <div class="stat-card"><div class="stat-label">Clientes</div><div class="stat-value">${clients.length}</div></div>
+        </div>
+        <div class="card" style="overflow-x:auto;">
+          <table>
+            <thead><tr><th>Cliente</th><th>Mês/Ano</th><th>Valor</th><th>Status</th><th>PDF</th><th></th></tr></thead>
+            <tbody>
+              ${state.boletos.length===0?`<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:24px;">Nenhum boleto cadastrado</td></tr>`:
+              state.boletos.sort((a,b)=>a.year!==b.year?b.year-a.year:b.month-a.month).map(b=>{
+                const cl=state.users.find(u=>u.id===b.clientId);
+                return `<tr>
+                  <td><strong>${cl?cl.name:'—'}</strong></td>
+                  <td>${MONTHS[b.month]}/${b.year}</td>
+                  <td>${fmt(b.amount)}</td>
+                  <td>${statusBadge(b.status)}</td>
+                  <td>${b.driveLink?`<span style="color:var(--success);font-size:12px;font-weight:500;">✓</span>`:`<span style="color:var(--muted);font-size:12px;">—</span>`}</td>
+                  <td><button class="btn-sm btn-sm-danger" onclick="window._app.deleteBoleto('${b.id}')">✕</button></td>
+                </tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>`:''}
+
+      ${state.adminTab==='clientes'?`
+        <div class="header-row">
+          <div><div class="page-title">Clientes</div><div class="page-sub">Gerencie acessos e links</div></div>
+          <button class="btn-download" onclick="setState({showAddUser:true})">+ Novo cliente</button>
+        </div>
+        <div class="card">
+          ${clients.length===0?`<div class="empty-state"><div style="font-size:32px;margin-bottom:8px;">👥</div><div>Nenhum cliente cadastrado</div></div>`:
+          clients.map(c=>`<div style="padding:16px 0;border-bottom:1px solid var(--border);">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+              <div>
+                <div style="font-weight:500;font-size:15px;">${c.name}${c.valorMensal?`<span class="valor-badge">${fmt(c.valorMensal)}/mês</span>`:''}</div>
+                <div style="font-size:12px;color:var(--muted);">CPF: ${c.cpf||'—'} · ${state.boletos.filter(b=>b.clientId===c.id).length} boleto(s)</div>
+              </div>
+              <button class="btn-sm btn-sm-danger" onclick="window._app.deleteUser('${c.id}')">✕</button>
+            </div>
+            <div style="font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:4px;">Link direto:</div>
+            <div class="link-box">
+              <span class="link-text">${linkPublico(c.token||'...')}</span>
+              <button class="btn-copy-link" onclick="window._app.copiarLink('${c.token||''}')">📋 Copiar</button>
+            </div>
+          </div>`).join('')}
+        </div>`:''}
+
+      ${state.adminTab==='configuracoes'?`
+        <div class="page-title">Configurações</div><div class="page-sub">Gerencie sua conta</div>
+        <div class="card">
+          <div style="font-size:14px;font-weight:500;margin-bottom:4px;">Segurança</div>
+          <div style="font-size:13px;color:var(--muted);margin-bottom:16px;">Altere a senha periodicamente.</div>
+          <button class="btn-download" onclick="setState({showChangePassword:true,pwError:'',pwSuccess:false})">🔒 Alterar senha</button>
+        </div>
+        <div class="card">
+          <div style="font-size:14px;font-weight:500;margin-bottom:12px;">Conta atual</div>
+          <div style="display:flex;justify-content:space-between;font-size:13px;padding:8px 0;border-bottom:1px solid var(--border);"><span style="color:var(--muted);">Nome</span><span>${state.currentUser.name}</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:13px;padding:8px 0;"><span style="color:var(--muted);">Login</span><span style="font-family:monospace;">${state.currentUser.login}</span></div>
+        </div>`:''}
+    </div>
+  </div>
+
+  ${state.showAddUser?`<div class="modal-overlay"><div class="modal">
+    <div class="modal-title">Novo cliente</div>
+    <div class="modal-sub">Um link único será gerado automaticamente</div>
+    <div class="form-row" style="margin-bottom:12px;">
+      <div><label class="form-label-sm">Nome *</label><input class="form-input-sm" placeholder="Nome completo" value="${state.newUser.name}" oninput="state.newUser.name=this.value"></div>
+      <div><label class="form-label-sm">CPF</label><input class="form-input-sm" placeholder="000.000.000-00" value="${state.newUser.cpf}" oninput="state.newUser.cpf=this.value"></div>
+    </div>
+    <div class="form-row" style="margin-bottom:12px;">
+      <div><label class="form-label-sm">Login *</label><input class="form-input-sm" placeholder="nome.sobrenome" value="${state.newUser.login}" oninput="state.newUser.login=this.value"></div>
+      <div><label class="form-label-sm">Senha *</label><input class="form-input-sm" type="password" value="${state.newUser.password}" oninput="state.newUser.password=this.value"></div>
+    </div>
+    <div style="margin-bottom:4px;">
+      <label class="form-label-sm">Valor mensal fixo (R$)</label>
+      <input class="form-input-sm" type="number" placeholder="Ex: 1500,00" value="${state.newUser.valorMensal}" oninput="state.newUser.valorMensal=this.value">
+      <div style="font-size:11px;color:var(--muted);margin-top:4px;">Preenchido automaticamente ao importar boletos</div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="setState({showAddUser:false})">Cancelar</button>
+      <button class="btn-confirm" onclick="window._app.addUser()" ${state.saving?'disabled':''}>${state.saving?'Salvando...':'Adicionar'}</button>
+    </div>
+  </div></div>`:''}
+
+  ${state.showImportarPasta ? renderModalImportar() : ''}
+
+  ${state.showChangePassword?`<div class="modal-overlay"><div class="modal">
+    <div class="modal-title">Alterar senha</div><div class="modal-sub">Escolha uma nova senha</div>
+    ${state.pwError?`<div class="error-msg">${state.pwError}</div>`:''}
+    ${state.pwSuccess?`<div class="success-box">✓ Senha alterada!</div>`:''}
+    <div style="margin-bottom:12px;"><label class="form-label-sm">Senha atual</label><input class="form-input-sm" type="password" value="${state.pwForm.current}" oninput="state.pwForm.current=this.value"></div>
+    <div style="margin-bottom:12px;"><label class="form-label-sm">Nova senha</label><input class="form-input-sm" type="password" placeholder="Mínimo 6 caracteres" value="${state.pwForm.newPass}" oninput="state.pwForm.newPass=this.value"></div>
+    <div style="margin-bottom:4px;"><label class="form-label-sm">Confirmar</label><input class="form-input-sm" type="password" value="${state.pwForm.confirm}" oninput="state.pwForm.confirm=this.value"></div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="setState({showChangePassword:false,pwError:'',pwSuccess:false,pwForm:{current:'',newPass:'',confirm:''}})">Cancelar</button>
+      <button class="btn-confirm" onclick="window._app.changePassword()" ${state.saving?'disabled':''}>${state.saving?'Salvando...':'Alterar'}</button>
+    </div>
+  </div></div>`:''}
+  ${renderMobileNav()}`;
+}
+
+function render() {
+  const el = document.getElementById('app');
+  if (!state.loaded||state.view==='loading') { el.innerHTML=`<div class="loading-screen"><div class="spinner"></div><div>Conectando...</div></div>`; return; }
+  let html = '';
+  if (state.view==='public') html = renderPublic();
+  else if (state.view==='login') html = renderLogin();
+  else if (state.view==='client') html = renderClientView();
+  else if (state.view==='admin') html = renderAdminView();
+  if (state.toast) html += `<div class="toast">✓ ${state.toast}</div>`;
+  el.innerHTML = html;
+}
+
+window._app = {
+  doLogin, doLogout, changePassword, addUser, deleteUser, deleteBoleto, baixarPDF, copiarLink,
+  buscarPasta, importarTodos,
+  setTab: (k,v) => setState({[k]:v}),
+  setTabMobile: (k,v) => setState({[k]:v, mobileMenuOpen:false}),
+  toggleMobileMenu: () => setState({mobileMenuOpen:!state.mobileMenuOpen})
+};
+window.setState = setState;
+initData();
+</script>
+</body>
+</html>
